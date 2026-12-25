@@ -30,12 +30,7 @@ try { photos = JSON.parse(localStorage.getItem(KEY) || "[]") || []; } catch (e) 
 function photo(i) { return photos[i] || TEAM[i].ph; }
 TEAM.forEach(function (t, i) { var b = document.createElement("button"); b.className = "slot"; b.dataset.i = i; b.setAttribute("aria-label", "Ganti foto " + t.n);
   b.innerHTML = '<div class="av" data-m="' + i + '">' + t.i + '</div><small>' + t.n.split(" ")[0] + '</small>'; $("photos").appendChild(b); });
-var bento = $("bento");
-TEAM.forEach(function (t, i) { var d = document.createElement("div"); d.className = "mem rv" + (i < 2 ? " big2" : ""); d.style.gridArea = t.area; d.style.setProperty("--i", 3 + i); d.style.setProperty("--c", t.c);
-  d.innerHTML = '<div class="ph" data-m="' + i + '"></div><span class="sl">' + t.sl + '</span><span class="role">' + ROLE[i] + '</span><b>' + t.n + '</b><small>' + t.nim + ' · ' + t.job + '</small>'; bento.appendChild(d); });
-var note = document.createElement("div"); note.className = "mem note rv"; note.style.gridArea = "q"; note.style.setProperty("--i", 9);
-note.innerHTML = '<small style="letter-spacing:.06em;font-weight:700">KELOMPOK 3 · 23-GAB02</small><b style="margin:10px 0">Tugas Besar Software Defined Network</b><small>Replikasi tree depth 3 fanout 2 dengan POX.<br><br>Acuan: Asruddin &amp; Wiranata, INFOTECH 11(2):408–415, 2025, doi 10.31949/infotech.v11i2.16053</small>';
-bento.appendChild(note);
+$("crew").innerHTML = TEAM.map(function (t, i) { return '<div class="crewc glass rv" style="--i:' + (3 + i) + ';--c:' + t.c + '"><span class="num">' + (i + 1) + '</span><div><b>' + t.n + '</b><small>NIM ' + t.nim + '</small><p>' + t.job + '</p><span class="tag">' + ROLE[i].split(" · ")[1] + ' · ' + t.sl + '</span></div></div>'; }).join("");
 function paint() {
   document.querySelectorAll("[data-m]").forEach(function (a) { a.style.backgroundImage = "url(" + photo(+a.dataset.m) + ")"; a.classList.add("has"); }); }
 var pickFor = -1, pick = $("pick");
@@ -45,12 +40,6 @@ pick.addEventListener("change", function () { var f = pick.files[0]; if (!f || p
     c.getContext("2d").drawImage(im, (im.width - m) / 2, (im.height - m) / 2, m, m, 0, 0, S, S); photos[pickFor] = c.toDataURL("image/jpeg", .86);
     try { localStorage.setItem(KEY, JSON.stringify(photos)); } catch (e) {} paint(); }; im.src = r.result; }; r.readAsDataURL(f); });
 paint();
-/* 3D tilt on team cards */
-bento.addEventListener("pointermove", function (e) { var c = e.target.closest(".mem"); if (!c || RM) return; var r = c.getBoundingClientRect();
-  var x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-  c.style.transform = "perspective(900px) rotateY(" + (x * 10) + "deg) rotateX(" + (-y * 10) + "deg) translateZ(10px)"; });
-bento.addEventListener("pointerout", function (e) { var c = e.target.closest(".mem"); if (c && !c.contains(e.relatedTarget)) c.style.transform = ""; });
-
 /* ---------- nav ---------- */
 var dots = $("dots"), groups = {}, list = $("list");
 slides.forEach(function (s, i) { var w = s.dataset.who, k = w === "-1" ? "x" + i : w, g = groups[k];
